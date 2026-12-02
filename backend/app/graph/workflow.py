@@ -49,6 +49,40 @@ def build_chat_graph() -> CompiledStateGraph:
     return graph.compile()
 
 
+def build_retrieval_graph() -> CompiledStateGraph:
+    """Same routing as the full chat graph, but stops right before generation.
+
+    Used by the streaming chat endpoint: retrieval/grading isn't token-streamed
+    (there's nothing to stream), only the final answer is — so the API layer
+    runs this graph to get the graded, reranked chunks, then streams the LLM's
+    answer itself via `LLMProvider.stream()` using the same prompts the
+    non-streaming `generate` node uses.
+    """
+    graph = StateGraph(ChatState)
+
+    graph.add_node("classify", classify_question)
+    graph.add_node("rewrite", rewrite_query)
+    graph.add_node("retrieve", retrieve_candidates)
+    graph.add_node("rerank", rerank_candidates)
+    graph.add_node("grade", grade_relevance)
+    graph.add_node("requery", reformulate_query)
+
+    graph.add_edge(START, "classify")
+    graph.add_conditional_edges("classify", _route_after_classify, {"offtopic": END, "code": "rewrite"})
+    graph.add_edge("rewrite", "retrieve")
+    graph.add_edge("retrieve", "rerank")
+    graph.add_edge("rerank", "grade")
+    graph.add_conditional_edges("grade", _route_after_grade, {"requery": "requery", "generate": END})
+    graph.add_edge("requery", "retrieve")
+
+    return graph.compile()
+
+
 @lru_cache
 def get_chat_graph() -> CompiledStateGraph:
     return build_chat_graph()
+
+
+@lru_cache
+def get_retrieval_graph() -> CompiledStateGraph:
+    return build_retrieval_graph()

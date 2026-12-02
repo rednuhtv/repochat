@@ -1,5 +1,6 @@
 from typing import Literal, TypedDict
 
+from app.graph.memory import Turn
 from app.models.domain import RetrievedChunk
 
 
@@ -15,6 +16,7 @@ class ChatState(TypedDict, total=False):
     repo_id: str
     collection_name: str
     question: str
+    history: list[Turn]
     classification: Literal["code_question", "greeting_or_offtopic"]
     search_query: str
     candidates: list[RetrievedChunk]

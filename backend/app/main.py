@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes_chat import router as chat_router
 from app.api.routes_health import router as health_router
+from app.api.routes_repos import router as repos_router
 from app.core.config import get_settings
 from app.core.errors import AppError, app_error_handler
 from app.core.logging import configure_logging, get_logger
@@ -36,3 +37,4 @@ app.add_exception_handler(AppError, app_error_handler)
 
 app.include_router(health_router)
 app.include_router(chat_router)
+app.include_router(repos_router)
