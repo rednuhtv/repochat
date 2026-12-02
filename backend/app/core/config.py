@@ -1,0 +1,38 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "RepoChat"
+    environment: Literal["dev", "prod"] = "dev"
+    log_level: str = "INFO"
+
+    cors_origins: list[str] = ["http://localhost:5173"]
+
+    # LLM provider selection
+    llm_provider: Literal["gemini", "openai"] = "gemini"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.0-flash"
+    openai_api_key: str | None = None
+    openai_model: str = "gpt-4o-mini"
+
+    # Embeddings
+    embedding_model: str = "jinaai/jina-embeddings-v2-base-code"
+
+    # Vector store
+    qdrant_mode: Literal["local", "server"] = "local"
+    qdrant_local_path: str = ".qdrant_data"
+    qdrant_url: str = "http://localhost:6333"
+
+    # Ingestion limits
+    max_repo_size_mb: int = 300
+    max_file_size_kb: int = 500
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
