@@ -33,6 +33,16 @@ class IngestionError(AppError):
     error_code = "ingestion_failed"
 
 
+class RepoNotIngestedError(AppError):
+    status_code = 404
+    error_code = "repo_not_ingested"
+
+
+class MissingAPIKeyError(AppError):
+    status_code = 500
+    error_code = "missing_api_key"
+
+
 async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(
         status_code=exc.status_code,

@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     # Embeddings
     embedding_model: str = "flax-sentence-embeddings/st-codesearch-distilroberta-base"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
     # Vector store
     qdrant_mode: Literal["local", "server"] = "local"

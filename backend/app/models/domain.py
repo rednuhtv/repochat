@@ -34,3 +34,16 @@ class IngestionProgress:
     files_processed: int
     total_files: int
     message: str
+
+
+@dataclass(frozen=True)
+class RetrievedChunk:
+    chunk_id: str
+    score: float
+    file_path: str
+    language: str
+    kind: ChunkKind
+    symbol_name: str | None
+    start_line: int
+    end_line: int
+    code: str
