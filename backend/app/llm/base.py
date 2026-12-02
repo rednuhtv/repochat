@@ -30,14 +30,14 @@ class LLMProvider:
             )
         except Exception as exc:
             raise LLMError(f"{self.provider_name} request failed: {exc}") from exc
-        return str(result.content)
+        return result.text
 
     async def stream(self, system: str, user: str) -> AsyncIterator[str]:
         try:
             async for chunk in self._chat_model.astream(
                 [SystemMessage(content=system), HumanMessage(content=user)]
             ):
-                if chunk.content:
-                    yield str(chunk.content)
+                if chunk.text:
+                    yield chunk.text
         except Exception as exc:
             raise LLMError(f"{self.provider_name} request failed: {exc}") from exc

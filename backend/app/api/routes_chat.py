@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
 from app.api.sse import format_sse
-from app.core.errors import RepoNotIngestedError
+from app.core.errors import AppError, RepoNotIngestedError
 from app.core.logging import get_logger
 from app.graph.memory import get_session_memory
 from app.graph.prompts import CHITCHAT_SYSTEM_PROMPT, CODE_SYSTEM_PROMPT, build_code_prompt
@@ -43,21 +43,26 @@ async def _stream_chat_response(repo_id: str, collection_name: str, message: str
     history = memory.get_history(memory_key)
 
     yield format_sse("status", {"phase": "retrieving"})
-    retrieval_graph = get_retrieval_graph()
-    state = await retrieval_graph.ainvoke(
-        {"repo_id": repo_id, "collection_name": collection_name, "question": message, "history": history}
-    )
+    try:
+        retrieval_graph = get_retrieval_graph()
+        state = await retrieval_graph.ainvoke(
+            {"repo_id": repo_id, "collection_name": collection_name, "question": message, "history": history}
+        )
 
-    yield format_sse("status", {"phase": "generating"})
-    llm = get_llm_provider()
+        yield format_sse("status", {"phase": "generating"})
+        llm = get_llm_provider()
 
-    if state.get("classification") == "greeting_or_offtopic":
-        system, user, citations = CHITCHAT_SYSTEM_PROMPT, message, []
-    else:
-        reranked = state.get("reranked", [])
-        system = CODE_SYSTEM_PROMPT
-        user = build_code_prompt(message, reranked, history)
-        citations = _citations_payload(reranked)
+        if state.get("classification") == "greeting_or_offtopic":
+            system, user, citations = CHITCHAT_SYSTEM_PROMPT, message, []
+        else:
+            reranked = state.get("reranked", [])
+            system = CODE_SYSTEM_PROMPT
+            user = build_code_prompt(message, reranked, history)
+            citations = _citations_payload(reranked)
+    except AppError as exc:
+        logger.error("chat_stream_setup_error", repo_id=repo_id, error_code=exc.error_code, message=exc.message)
+        yield format_sse("error", {"message": exc.message})
+        return
 
     answer_parts: list[str] = []
     try:

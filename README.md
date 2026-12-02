@@ -122,8 +122,9 @@ one is set.
 | `LOG_LEVEL` | `INFO` | structlog level |
 | `CORS_ORIGINS` | `["http://localhost:5173"]` | JSON list |
 | `LLM_PROVIDER` | `gemini` | `gemini` or `openai` |
-| `GEMINI_API_KEY` / `GEMINI_MODEL` | — / `gemini-2.0-flash` | required if `LLM_PROVIDER=gemini` |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | — / `gemini-3.5-flash-lite` | required if `LLM_PROVIDER=gemini` |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` | — / `gpt-4o-mini` | required if `LLM_PROVIDER=openai` |
+| `LLM_REQUEST_TIMEOUT_SECONDS` | `30` | caps any single LLM call so a provider outage surfaces as an error, not a hang |
 | `EMBEDDING_MODEL` | `flax-sentence-embeddings/st-codesearch-distilroberta-base` | local, no key needed |
 | `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | local, no key needed |
 | `QDRANT_MODE` | `local` | `local` (on-disk) or `server` (docker-compose sets this) |

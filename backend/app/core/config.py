@@ -16,9 +16,10 @@ class Settings(BaseSettings):
     # LLM provider selection
     llm_provider: Literal["gemini", "openai"] = "gemini"
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
+    llm_request_timeout_seconds: float = 30.0
 
     # Embeddings
     embedding_model: str = "flax-sentence-embeddings/st-codesearch-distilroberta-base"
