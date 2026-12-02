@@ -13,6 +13,26 @@ class AppError(Exception):
         super().__init__(message)
 
 
+class InvalidRepoURLError(AppError):
+    status_code = 400
+    error_code = "invalid_repo_url"
+
+
+class RepoNotFoundOrPrivateError(AppError):
+    status_code = 404
+    error_code = "repo_not_found_or_private"
+
+
+class RepoTooLargeError(AppError):
+    status_code = 413
+    error_code = "repo_too_large"
+
+
+class IngestionError(AppError):
+    status_code = 500
+    error_code = "ingestion_failed"
+
+
 async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(
         status_code=exc.status_code,

@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
 
     # Embeddings
-    embedding_model: str = "jinaai/jina-embeddings-v2-base-code"
+    embedding_model: str = "flax-sentence-embeddings/st-codesearch-distilroberta-base"
 
     # Vector store
     qdrant_mode: Literal["local", "server"] = "local"
@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     # Ingestion limits
     max_repo_size_mb: int = 300
     max_file_size_kb: int = 500
+    max_chunk_chars: int = 4000
+
+    # Where shallow clones and the ingestion cache index live
+    repo_cache_dir: str = ".repo_cache"
+    embedding_batch_size: int = 32
 
 
 @lru_cache
