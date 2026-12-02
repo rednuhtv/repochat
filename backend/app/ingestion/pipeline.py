@@ -6,6 +6,7 @@ from app.ingestion import cloner
 from app.ingestion.cache import IngestionCache
 from app.ingestion.chunker import chunk_file
 from app.ingestion.filters import iter_source_files
+from app.ingestion.summary import generate_overview
 from app.models.domain import Chunk, IngestionPhase, IngestionProgress, RepoMeta
 from app.retrieval.embeddings import get_embedding_provider
 from app.retrieval.vector_store import get_vector_store
@@ -80,6 +81,9 @@ def ingest_repo(url: str, progress_cb: ProgressCallback | None = None) -> RepoMe
             batch_vectors = vectors[start : start + batch_size]
             vector_store.upsert_chunks(collection_name, batch_chunks, batch_vectors)
 
+        report("summarizing", message="Generating repo overview")
+        overview = generate_overview(ref.slug, dest_dir, paths, chunks)
+
         meta = RepoMeta(
             repo_id=repo_id,
             url=ref.clone_url,
@@ -87,6 +91,7 @@ def ingest_repo(url: str, progress_cb: ProgressCallback | None = None) -> RepoMe
             collection_name=collection_name,
             total_files=total_files,
             total_chunks=len(chunks),
+            overview=overview,
         )
         cache.put(meta)
         report("done", total_files, total_files, message="Ingestion complete")

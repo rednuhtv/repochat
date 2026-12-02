@@ -2,16 +2,17 @@ import { useEffect } from 'react'
 import { useIngestion } from '../hooks/useIngestion'
 import { RepoUrlForm } from '../components/RepoUrlForm'
 import { IngestionProgress } from '../components/IngestionProgress'
+import type { RepoDetail } from '../lib/types'
 
 interface Props {
-  onReady: (repoId: string) => void
+  onReady: (repo: RepoDetail) => void
 }
 
 export function HomePage({ onReady }: Props) {
   const { status, phase, filesProcessed, totalFiles, message, error, result, ingest, reset } = useIngestion()
 
   useEffect(() => {
-    if (status === 'done' && result) onReady(result.repo_id)
+    if (status === 'done' && result) onReady(result)
   }, [status, result, onReady])
 
   return (

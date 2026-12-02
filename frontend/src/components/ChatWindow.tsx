@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { ChatMessage, Citation } from '../lib/types'
 import { MessageBubble } from './MessageBubble'
+import { SuggestedQuestions } from './SuggestedQuestions'
 
 interface Props {
   messages: ChatMessage[]
@@ -8,6 +9,7 @@ interface Props {
   onSend: (text: string) => void
   activeCitationKey: string | null
   onSelectCitation: (citation: Citation) => void
+  suggestedQuestions: string[]
 }
 
 const STATUS_LABELS: Record<'retrieving' | 'generating', string> = {
@@ -15,7 +17,14 @@ const STATUS_LABELS: Record<'retrieving' | 'generating', string> = {
   generating: 'Writing an answer…',
 }
 
-export function ChatWindow({ messages, statusPhase, onSend, activeCitationKey, onSelectCitation }: Props) {
+export function ChatWindow({
+  messages,
+  statusPhase,
+  onSend,
+  activeCitationKey,
+  onSelectCitation,
+  suggestedQuestions,
+}: Props) {
   const [input, setInput] = useState('')
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -34,7 +43,10 @@ export function ChatWindow({ messages, statusPhase, onSend, activeCitationKey, o
     <div className="flex h-full flex-col">
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
         {messages.length === 0 && (
-          <p className="pt-8 text-center text-sm text-gray-500">Ask a question about this repository to get started.</p>
+          <>
+            <p className="pt-8 text-center text-sm text-gray-500">Ask a question about this repository to get started.</p>
+            <SuggestedQuestions questions={suggestedQuestions} onSelect={onSend} />
+          </>
         )}
         {messages.map((message) => (
           <MessageBubble

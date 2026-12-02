@@ -2,7 +2,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from app.models.domain import RepoMeta
+from app.models.domain import RepoMeta, RepoOverview
 
 
 class IngestionCache:
@@ -20,7 +20,11 @@ class IngestionCache:
     def get(self, repo_id: str) -> RepoMeta | None:
         entries = self._read()
         entry = entries.get(repo_id)
-        return RepoMeta(**entry) if entry else None
+        if entry is None:
+            return None
+        overview_data = entry.get("overview")
+        overview = RepoOverview(**overview_data) if overview_data else None
+        return RepoMeta(**{**entry, "overview": overview})
 
     def put(self, meta: RepoMeta) -> None:
         entries = self._read()

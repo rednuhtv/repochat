@@ -12,6 +12,7 @@ export type IngestionPhase =
   | 'chunking'
   | 'embedding'
   | 'indexing'
+  | 'summarizing'
   | 'cached'
   | 'done'
 
@@ -22,12 +23,22 @@ export interface IngestionProgressEvent {
   message: string
 }
 
-export interface IngestionCompleteEvent {
+export interface RepoOverview {
+  summary: string
+  languages: string[]
+  key_folders: string[]
+  entry_points: string[]
+  mermaid_diagram: string
+  suggested_questions: string[]
+}
+
+export interface RepoDetail {
   repo_id: string
   collection_name: string
   commit_sha: string
   total_files: number
   total_chunks: number
+  overview: RepoOverview | null
 }
 
 export interface ChatStatusEvent {

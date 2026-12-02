@@ -1,19 +1,45 @@
 import asyncio
 import threading
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 
 from app.api.sse import format_sse
-from app.core.errors import AppError, IngestionError
+from app.core.config import get_settings
+from app.core.errors import AppError, IngestionError, RepoNotIngestedError
 from app.core.logging import get_logger
+from app.ingestion.cache import IngestionCache
 from app.ingestion.pipeline import ingest_repo
 from app.models.domain import IngestionProgress, RepoMeta
-from app.models.schemas import IngestRequest
+from app.models.schemas import IngestRequest, RepoDetailResponse, RepoOverviewSchema
 
 router = APIRouter(prefix="/api/repos", tags=["repos"])
 logger = get_logger(__name__)
+
+
+def _to_repo_detail(meta: RepoMeta) -> RepoDetailResponse:
+    overview = (
+        RepoOverviewSchema(
+            summary=meta.overview.summary,
+            languages=meta.overview.languages,
+            key_folders=meta.overview.key_folders,
+            entry_points=meta.overview.entry_points,
+            mermaid_diagram=meta.overview.mermaid_diagram,
+            suggested_questions=meta.overview.suggested_questions,
+        )
+        if meta.overview
+        else None
+    )
+    return RepoDetailResponse(
+        repo_id=meta.repo_id,
+        collection_name=meta.collection_name,
+        commit_sha=meta.commit_sha,
+        total_files=meta.total_files,
+        total_chunks=meta.total_chunks,
+        overview=overview,
+    )
 
 
 async def _stream_ingestion(url: str) -> AsyncIterator[str]:
@@ -50,16 +76,7 @@ async def _stream_ingestion(url: str) -> AsyncIterator[str]:
             )
         elif kind == "complete":
             meta: RepoMeta = payload  # type: ignore[assignment]
-            yield format_sse(
-                "complete",
-                {
-                    "repo_id": meta.repo_id,
-                    "collection_name": meta.collection_name,
-                    "commit_sha": meta.commit_sha,
-                    "total_files": meta.total_files,
-                    "total_chunks": meta.total_chunks,
-                },
-            )
+            yield format_sse("complete", _to_repo_detail(meta).model_dump())
             return
         else:
             exc: AppError = payload  # type: ignore[assignment]
@@ -70,3 +87,12 @@ async def _stream_ingestion(url: str) -> AsyncIterator[str]:
 @router.post("")
 async def ingest(body: IngestRequest) -> StreamingResponse:
     return StreamingResponse(_stream_ingestion(body.url), media_type="text/event-stream")
+
+
+@router.get("/{repo_id}", response_model=RepoDetailResponse)
+async def get_repo(repo_id: str) -> RepoDetailResponse:
+    cache = IngestionCache(Path(get_settings().repo_cache_dir))
+    meta = cache.get(repo_id)
+    if meta is None:
+        raise RepoNotIngestedError(f"Repo '{repo_id}' has not been ingested yet")
+    return _to_repo_detail(meta)

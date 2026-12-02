@@ -14,6 +14,7 @@ const PHASE_LABELS: Record<IngestionPhase, string> = {
   chunking: 'Parsing source files',
   embedding: 'Embedding code chunks',
   indexing: 'Indexing into vector store',
+  summarizing: 'Generating repo overview',
   cached: 'Already indexed — loading cached data',
   done: 'Ready',
 }

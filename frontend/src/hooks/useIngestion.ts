@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { ApiError, startIngestion } from '../lib/api'
 import { parseSSEStream } from '../lib/sse'
-import type { IngestionCompleteEvent, IngestionPhase, IngestionProgressEvent } from '../lib/types'
+import type { IngestionPhase, IngestionProgressEvent, RepoDetail } from '../lib/types'
 
 interface IngestionState {
   status: 'idle' | 'running' | 'done' | 'error'
@@ -10,7 +10,7 @@ interface IngestionState {
   totalFiles: number
   message: string
   error: string | null
-  result: IngestionCompleteEvent | null
+  result: RepoDetail | null
 }
 
 const initialState: IngestionState = {
@@ -41,7 +41,7 @@ export function useIngestion() {
             message: data.message,
           }))
         } else if (evt.event === 'complete') {
-          const data = evt.data as IngestionCompleteEvent
+          const data = evt.data as RepoDetail
           setState((prev) => ({ ...prev, status: 'done', result: data }))
         } else if (evt.event === 'error') {
           const data = evt.data as { message: string }

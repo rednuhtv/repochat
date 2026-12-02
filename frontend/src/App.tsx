@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { HomePage } from './pages/HomePage'
 import { ChatPage } from './pages/ChatPage'
+import type { RepoDetail } from './lib/types'
 
 function App() {
-  const [repoId, setRepoId] = useState<string | null>(null)
+  const [repo, setRepo] = useState<RepoDetail | null>(null)
 
-  if (repoId) {
-    return <ChatPage repoId={repoId} onBack={() => setRepoId(null)} />
+  if (repo) {
+    return <ChatPage repo={repo} onBack={() => setRepo(null)} />
   }
-  return <HomePage onReady={setRepoId} />
+  return <HomePage onReady={setRepo} />
 }
 
 export default App

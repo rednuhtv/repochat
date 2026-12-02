@@ -2,7 +2,9 @@ from dataclasses import dataclass
 from typing import Literal
 
 ChunkKind = Literal["function", "class", "method", "text_block"]
-IngestionPhase = Literal["resolving", "cloning", "chunking", "embedding", "indexing", "cached", "done"]
+IngestionPhase = Literal[
+    "resolving", "cloning", "chunking", "embedding", "indexing", "summarizing", "cached", "done"
+]
 
 
 @dataclass(frozen=True)
@@ -19,6 +21,16 @@ class Chunk:
 
 
 @dataclass(frozen=True)
+class RepoOverview:
+    summary: str
+    languages: list[str]
+    key_folders: list[str]
+    entry_points: list[str]
+    mermaid_diagram: str
+    suggested_questions: list[str]
+
+
+@dataclass(frozen=True)
 class RepoMeta:
     repo_id: str
     url: str
@@ -26,6 +38,7 @@ class RepoMeta:
     collection_name: str
     total_files: int
     total_chunks: int
+    overview: RepoOverview | None = None
 
 
 @dataclass(frozen=True)
