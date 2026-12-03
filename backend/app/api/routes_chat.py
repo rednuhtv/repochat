@@ -1,11 +1,13 @@
 from collections.abc import AsyncIterator
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
 from app.api.sse import format_sse
+from app.core.config import get_settings
 from app.core.errors import AppError, RepoNotIngestedError
 from app.core.logging import get_logger
+from app.core.rate_limit import limiter
 from app.graph.memory import get_session_memory
 from app.graph.prompts import CHITCHAT_SYSTEM_PROMPT, CODE_SYSTEM_PROMPT, build_code_prompt
 from app.graph.workflow import get_retrieval_graph
@@ -82,7 +84,8 @@ async def _stream_chat_response(repo_id: str, collection_name: str, message: str
 
 
 @router.post("/{repo_id}")
-async def chat(repo_id: str, body: ChatRequest) -> StreamingResponse:
+@limiter.limit(get_settings().rate_limit_chat)
+async def chat(request: Request, repo_id: str, body: ChatRequest) -> StreamingResponse:
     collection_name = f"repo_{repo_id}"
     if not get_vector_store().collection_exists(collection_name):
         raise RepoNotIngestedError(f"Repo '{repo_id}' has not been ingested yet")

@@ -108,6 +108,21 @@ def test_chat_offtopic_message_skips_citations(monkeypatch):
     assert citations_event["citations"] == []
 
 
+def test_chat_rate_limit_returns_429_after_threshold(monkeypatch):
+    monkeypatch.setattr("app.api.routes_chat.get_vector_store", lambda: FakeVectorStore(exists=False))
+
+    from app.core.config import get_settings
+
+    limit = int(get_settings().rate_limit_chat.split("/")[0])
+    for _ in range(limit):
+        response = client.post("/api/chat/doesnotexist", json={"message": "hi"})
+        assert response.status_code == 404
+
+    response = client.post("/api/chat/doesnotexist", json={"message": "hi"})
+    assert response.status_code == 429
+    assert response.json()["error_code"] == "rate_limit_exceeded"
+
+
 def test_history_endpoint_reflects_appended_turn(monkeypatch):
     monkeypatch.setattr("app.api.routes_chat.get_vector_store", lambda: FakeVectorStore(exists=True))
     monkeypatch.setattr(

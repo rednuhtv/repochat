@@ -127,9 +127,12 @@ one is set.
 | `LLM_REQUEST_TIMEOUT_SECONDS` | `30` | caps any single LLM call so a provider outage surfaces as an error, not a hang |
 | `EMBEDDING_MODEL` | `flax-sentence-embeddings/st-codesearch-distilroberta-base` | local, no key needed |
 | `RERANKER_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | local, no key needed |
-| `QDRANT_MODE` | `local` | `local` (on-disk) or `server` (docker-compose sets this) |
+| `QDRANT_MODE` | `local` | `local` (on-disk) or `server` (docker-compose / Qdrant Cloud) |
 | `QDRANT_LOCAL_PATH` | `.qdrant_data` | used when `QDRANT_MODE=local` |
 | `QDRANT_URL` | `http://localhost:6333` | used when `QDRANT_MODE=server` |
+| `QDRANT_API_KEY` | — | required for Qdrant Cloud; leave blank for a self-hosted/docker-compose Qdrant |
+| `RATE_LIMIT_INGEST` | `10/hour` | per-IP limit on `POST /api/repos` (slowapi rate-string format) |
+| `RATE_LIMIT_CHAT` | `20/minute` | per-IP limit on `POST /api/chat/{repo_id}` |
 | `MAX_REPO_SIZE_MB` | `300` | rejects larger repos before cloning fully |
 | `MAX_FILE_SIZE_KB` | `500` | per-file skip threshold |
 | `MAX_CHUNK_CHARS` | `4000` | oversized chunks are split further |
@@ -217,6 +220,10 @@ suite needs no API key and no network access.
 - **Overview generation never blocks ingestion.** If no LLM key is configured or the call fails, the
   repo overview falls back to heuristically-derived fields (languages, folders, entry points) with an
   empty summary/diagram, rather than failing ingestion.
+- **Per-IP rate limiting, in-memory.** Ingestion and chat are both metered per client IP (`slowapi`,
+  default in-memory storage) to protect the LLM free-tier quota and vector-store storage once this is
+  publicly reachable. Same single-instance caveat as session memory above — fine at this scale, would
+  need a shared store (e.g. Redis) behind a load balancer.
 
 ## Future improvements
 
@@ -227,7 +234,6 @@ suite needs no API key and no network access.
 - Multi-repo chat (ask questions that span more than one ingested repo).
 - A real evaluation set for answer *generation* quality (not just retrieval hit rate), e.g. an
   LLM-judge rubric over the 15 Q/A pairs.
-- Rate limiting and per-IP ingestion quotas before any public deployment.
 
 ## Deployment
 

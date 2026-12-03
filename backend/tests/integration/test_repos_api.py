@@ -86,6 +86,28 @@ def test_ingest_complete_event_includes_overview(monkeypatch):
     assert complete_data["overview"]["mermaid_diagram"] == "flowchart TD\n  A --> B"
 
 
+def test_ingest_rate_limit_returns_429_after_threshold(monkeypatch):
+    def fake_ingest_repo(url, progress_cb=None):
+        return RepoMeta(
+            repo_id="r1", url=url, commit_sha="abc123", collection_name="repo_r1",
+            total_files=0, total_chunks=0,
+        )
+
+    monkeypatch.setattr("app.api.routes_repos.ingest_repo", fake_ingest_repo)
+
+    from app.core.config import get_settings
+
+    limit = int(get_settings().rate_limit_ingest.split("/")[0])
+    for _ in range(limit):
+        with client.stream("POST", "/api/repos", json={"url": "https://github.com/x/y"}) as response:
+            assert response.status_code == 200
+            "".join(response.iter_text())
+
+    response = client.post("/api/repos", json={"url": "https://github.com/x/y"})
+    assert response.status_code == 429
+    assert response.json()["error_code"] == "rate_limit_exceeded"
+
+
 def test_get_repo_returns_cached_detail(monkeypatch):
     overview = RepoOverview(
         summary="Does X.",

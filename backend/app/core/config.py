@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     qdrant_mode: Literal["local", "server"] = "local"
     qdrant_local_path: str = ".qdrant_data"
     qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str | None = None
+
+    # Rate limiting (per-IP, in-memory — see README "Design decisions")
+    rate_limit_ingest: str = "10/hour"
+    rate_limit_chat: str = "20/minute"
 
     # Ingestion limits
     max_repo_size_mb: int = 300

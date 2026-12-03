@@ -32,7 +32,7 @@ from free to paid/scalable, and the constraints that rule platforms in or out.
 | **Fly.io** (free allowance) | backend + Qdrant | Needs a `fly.toml`; bump the VM to at least 1GB RAM (`fly scale memory 1024`) — the default 256MB will OOM loading the models. |
 | **Vercel / Netlify / Cloudflare Pages** | frontend only | Static build (`npm run build` → `dist/`), framework preset "Vite". None of these can run the backend (see serverless constraint above) — use one of these *for the frontend* alongside a backend host from this list. |
 | **Hugging Face Spaces** (Docker Space) | entire stack | A Docker Space can run `docker-compose`-equivalent multi-container setups (or a single combined Dockerfile). Good fit since HF Spaces already expect to download HF models — this is the path with the least friction for the embedding/reranker downloads specifically. Free tier CPU Spaces are modest; fine for light demo traffic. |
-| **Qdrant Cloud** (free tier) | vector store only | Managed alternative to local on-disk mode or a self-hosted container — swap `QDRANT_URL`/`QDRANT_MODE=server` and skip running Qdrant yourself anywhere. Useful paired with any backend host above that doesn't want to also run Qdrant. |
+| **Qdrant Cloud** (free tier) | vector store only | Managed alternative to local on-disk mode or a self-hosted container — swap `QDRANT_URL`/`QDRANT_MODE=server` and skip running Qdrant yourself anywhere. Useful paired with any backend host above that doesn't want to also run Qdrant. **Unlike the docker-compose Qdrant service, Qdrant Cloud requires `QDRANT_API_KEY`** (from the cluster's dashboard) — set it alongside `QDRANT_URL` on whichever platform hosts the backend. |
 | **Oracle Cloud "Always Free" VM** | entire stack | Genuinely free indefinitely, and the Ampere ARM shapes offer up to 24GB RAM / 4 OCPUs — generously more than this app needs. Run `docker-compose.yml` as-is on the VM. Most setup effort of the free options (you're managing a real VM: Docker install, firewall rules, a reverse proxy/TLS cert), but no platform-specific limits once it's running. |
 
 ## Paid / scalable options
@@ -48,7 +48,9 @@ from free to paid/scalable, and the constraints that rule platforms in or out.
 ## Recommended paths
 
 - **Fastest free demo:** Hugging Face Spaces (whole stack in one place) or Render (backend) + Vercel
-  (frontend) + Qdrant Cloud free tier.
+  (frontend) + Qdrant Cloud free tier. For this combo specifically: on Render, set `QDRANT_MODE=server`,
+  `QDRANT_URL`, and `QDRANT_API_KEY` from the Qdrant Cloud cluster dashboard, plus `CORS_ORIGINS` to the
+  Vercel deployment's URL; on Vercel, set `VITE_API_BASE_URL` to the Render service's URL before building.
 - **Free and always-on:** Oracle Cloud Always Free VM running `docker-compose.yml` directly.
 - **Paid and simplest:** a $6-12/mo VPS (DigitalOcean/Hetzner) running `docker-compose.yml` as-is —
   no code changes needed beyond setting real env vars and a domain/TLS in front of it.

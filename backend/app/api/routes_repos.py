@@ -3,13 +3,14 @@ import threading
 from collections.abc import AsyncIterator
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
 from app.api.sse import format_sse
 from app.core.config import get_settings
 from app.core.errors import AppError, IngestionError, RepoNotIngestedError
 from app.core.logging import get_logger
+from app.core.rate_limit import limiter
 from app.ingestion.cache import IngestionCache
 from app.ingestion.pipeline import ingest_repo
 from app.models.domain import IngestionProgress, RepoMeta
@@ -85,7 +86,8 @@ async def _stream_ingestion(url: str) -> AsyncIterator[str]:
 
 
 @router.post("")
-async def ingest(body: IngestRequest) -> StreamingResponse:
+@limiter.limit(get_settings().rate_limit_ingest)
+async def ingest(request: Request, body: IngestRequest) -> StreamingResponse:
     return StreamingResponse(_stream_ingestion(body.url), media_type="text/event-stream")
 
 

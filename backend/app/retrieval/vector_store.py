@@ -85,7 +85,7 @@ class VectorStore:
 def get_vector_store() -> VectorStore:
     settings = get_settings()
     if settings.qdrant_mode == "server":
-        client = QdrantClient(url=settings.qdrant_url)
+        client = QdrantClient(url=settings.qdrant_url, api_key=settings.qdrant_api_key)
     else:
         client = QdrantClient(path=settings.qdrant_local_path)
     return VectorStore(client)
