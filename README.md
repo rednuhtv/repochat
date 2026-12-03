@@ -231,24 +231,12 @@ suite needs no API key and no network access.
 
 ## Deployment
 
-### Backend — Render or Railway
+Quickest free path: backend on Render (Web Service, root `backend/`, Dockerfile auto-detected) +
+frontend on Vercel (root `frontend/`, Vite preset) + Qdrant Cloud free tier or a second Render service
+running `qdrant/qdrant`. Set `CORS_ORIGINS` on the backend to the frontend's deployed origin, and
+`VITE_API_BASE_URL` on the frontend to the backend's deployed URL before building.
 
-1. Push this repo to GitHub.
-2. Create a new **Web Service** from the repo, root directory `backend/`.
-3. Build command: handled by `backend/Dockerfile` (both platforms auto-detect it) — or set
-   `uv sync` as the build command and `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT` as
-   the start command if not using the Dockerfile.
-4. Set environment variables from the table above — at minimum `LLM_PROVIDER`, the matching API key,
-   `QDRANT_MODE=server`, and `QDRANT_URL` pointing at a managed Qdrant instance (Qdrant Cloud's free
-   tier works, or run the `qdrant/qdrant` image as a second service on the same platform).
-5. Set `CORS_ORIGINS` to your deployed frontend's origin (e.g. `["https://your-app.vercel.app"]`).
-
-### Frontend — Vercel
-
-1. Import the repo into Vercel, set the project root to `frontend/`.
-2. Framework preset: Vite. Build command `npm run build`, output directory `dist`.
-3. Set `VITE_API_BASE_URL` to your deployed backend's URL.
-4. Deploy — Vercel picks up pushes to `main` automatically.
-
-Both platforms' free tiers are sufficient for a portfolio demo; the backend's cold start will be
-dominated by loading the local embedding/reranker models into memory on first request.
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for the full set of options — free tiers (Render, Railway,
+Fly.io, Hugging Face Spaces, Oracle Cloud Always Free) and paid/scalable ones (a plain VPS, AWS, GCP,
+Azure) — plus the constraints (RAM, long-lived process, SSE buffering) that decide what does and
+doesn't work for each piece of this stack.
