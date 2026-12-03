@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.qdrant_data/
+.repo_cache/
+.env
+tests/
